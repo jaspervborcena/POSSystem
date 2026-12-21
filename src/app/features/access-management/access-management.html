@@ -1,0 +1,104 @@
+<div class="access-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Security</span>
+      <h1>Access Management</h1>
+    </div>
+    <button class="primary-button" type="button" (click)="createCustomRole()">+ Create role</button>
+  </div>
+
+  <div class="access-layout">
+    <aside class="role-sidebar">
+      <h2>Roles</h2>
+      @for (role of roles(); track role.code + $index) {
+        <button
+          type="button"
+          class="role-tab"
+          [class.active]="selectedRole() === role.code"
+          (click)="selectRole(role)"
+        >
+          <strong>{{ role.name }}</strong>
+          <span>{{ role.system ? 'System role' : 'Custom role' }}</span>
+        </button>
+      }
+    </aside>
+
+    <section class="role-panel">
+      <form class="role-form" [formGroup]="roleForm" (ngSubmit)="savePermissions()">
+        <div class="role-details">
+          <label>
+            <span>Role name</span>
+            <input formControlName="name" [attr.aria-readonly]="selectedRoleDefinition().system || null" />
+          </label>
+          <label>
+            <span>Description</span>
+            <input formControlName="description" />
+          </label>
+        </div>
+
+        <div class="assignment-summary">
+          <article><span>Company</span><strong>Downtown Holdings</strong></article>
+          <article><span>Assigned stores</span><strong>{{ selectedRole() === 'owner' ? 'All company stores' : 'Downtown Store' }}</strong></article>
+          <article><span>Assigned users</span><strong>{{ selectedRole() === 'owner' ? '3 users' : '1 user' }}</strong></article>
+        </div>
+
+        <div class="permission-heading">
+          <h2>Permissions</h2>
+          <button type="button" class="text-button" (click)="resetChanges()">Reset changes</button>
+        </div>
+
+        <div class="permission-groups">
+          @for (group of permissionGroups; track group.name) {
+            <fieldset>
+              <legend>{{ group.name }}</legend>
+              @for (permission of group.permissions; track permission) {
+                <label class="permission-option">
+                  <input
+                    type="checkbox"
+                    [checked]="isChecked(permission)"
+                    [disabled]="selectedRoleDefinition().system && selectedRole() === 'owner'"
+                    (change)="togglePermission(permission)"
+                  />
+                  <span>{{ permission.split('.')[1].replace('_', ' ') }}</span>
+                </label>
+              }
+            </fieldset>
+          }
+        </div>
+
+        @if (feedback()) {
+          <div class="feedback" role="status">{{ feedback() }}</div>
+        }
+
+        <div class="form-actions">
+          <button type="button" class="secondary-button" (click)="resetChanges()">Cancel</button>
+          <button type="submit" class="primary-button">Save permissions</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <section class="assignment-panel" aria-labelledby="assignment-heading">
+    <div class="assignment-heading">
+      <div>
+        <span class="eyebrow">User access</span>
+        <h2 id="assignment-heading">Role assignments</h2>
+      </div>
+      <button type="button" class="secondary-button">Assign user</button>
+    </div>
+    <div class="assignment-table" role="table" aria-label="User role assignments">
+      <div class="assignment-row assignment-header" role="row">
+        <strong role="columnheader">User</strong>
+        <strong role="columnheader">Company</strong>
+        <strong role="columnheader">Store / Register</strong>
+        <strong role="columnheader">Status</strong>
+      </div>
+      <div class="assignment-row" role="row">
+        <span role="cell">Jasper Borcena</span>
+        <span role="cell">Downtown Holdings</span>
+        <span role="cell">All stores</span>
+        <span class="active-status" role="cell">Active</span>
+      </div>
+    </div>
+  </section>
+</div>

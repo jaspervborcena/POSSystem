@@ -121,3 +121,11 @@ The backend resolves, authorizes, and validates every identifier. Payment QR cod
 8. Implement sales, purchasing, customers, suppliers, and restaurant operations.
 9. Integrate accounting and reporting.
 10. Run integration, authorization, security, and deployment tests.
+
+## 10. RBAC implementation boundary
+
+The application-owned RBAC schema is isolated in the `possystem` PostgreSQL schema. Odoo-owned roles and tables are not modified. The Angular access service is only a navigation and interaction aid; the Python `Authorizer` is the security boundary.
+
+Supported scopes are platform, company, store, register, own-record, and public. A role assignment may include independent company, store, and register scope. Custom role privileges cannot exceed the creator's authority.
+
+Authentication provider verification, database-backed role resolution, role mutation endpoints, and assignment revocation remain gated on completing identity integration. The initial migration is safe to review and apply only in a non-production database.

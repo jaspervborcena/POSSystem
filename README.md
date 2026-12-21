@@ -38,3 +38,18 @@ No database migration or Odoo/Odoo-table write has been configured or executed.
 ## Architecture
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the audit result, responsive UI specification, Angular feature structure, Signals state model, Python API model, database ownership boundaries, QR architecture, and implementation roadmap.
+
+## RBAC
+
+The application includes a deny-by-default RBAC foundation:
+
+- System roles: Owner, Store Manager, Cashier, and Visitor
+- Granular `resource.action` permissions
+- Company, store, register, and record-level access scopes
+- SQLAlchemy/Alembic application-owned RBAC models
+- Central Python `Authorizer`
+- Angular `AccessStateService`
+- Permission-based route guards
+- Responsive access management and assignment UI
+
+No RBAC migration or production data operation is run automatically. Authentication must be integrated with the selected identity provider before role-management mutations are enabled.
