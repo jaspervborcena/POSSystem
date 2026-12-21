@@ -1,0 +1,59 @@
+<div class="dashboard-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Downtown Store · Register 01</span>
+      <h1>Good morning, Jasper</h1>
+    </div>
+    <button class="primary-button" type="button">Open POS</button>
+  </div>
+
+  <section class="metric-grid" aria-label="Sales summary">
+    @for (metric of metrics(); track metric.label) {
+      <article class="metric-card">
+        <span class="metric-label">{{ metric.label }}</span>
+        <div class="metric-row">
+          <strong>{{ metric.value }}</strong>
+          <span class="metric-change" [class]="metric.tone">{{ metric.change }}</span>
+        </div>
+        <div class="spark-bars" [class]="metric.tone" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </article>
+    }
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="panel chart-panel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">Sales</span><h2>Revenue overview</h2></div>
+        <button type="button">This week⌄</button>
+      </div>
+      <div class="chart" aria-label="Weekly revenue chart">
+        <div class="chart-grid"><i></i><i></i><i></i><i></i></div>
+        <div class="bars">
+          @for (height of [42, 58, 48, 72, 63, 84, 76]; track $index) {
+            <span [style.height.%]="height"><b>{{ height }}</b></span>
+          }
+        </div>
+      </div>
+      <div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    </article>
+
+    <article class="panel recent-panel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">Transactions</span><h2>Recent orders</h2></div>
+        <button type="button">View all</button>
+      </div>
+      <div class="order-list">
+        @for (order of recentOrders(); track order.id) {
+          <div class="order-row">
+            <div class="order-icon">↗</div>
+            <div class="order-info"><strong>{{ order.id }}</strong><span>{{ order.customer }}</span></div>
+            <div class="order-amount"><strong>{{ order.total }}</strong><span [class.pending]="order.status === 'Pending'">{{ order.status }}</span></div>
+            <time>{{ order.time }}</time>
+          </div>
+        }
+      </div>
+    </article>
+  </section>
+</div>
