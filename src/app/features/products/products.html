@@ -1,0 +1,81 @@
+<div class="products-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Catalog</span>
+      <h1>Products</h1>
+    </div>
+    <button class="primary-button" type="button">+ New product</button>
+  </div>
+
+  <section class="catalog-toolbar" aria-label="Product filters">
+    <label class="product-search">
+      <span aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        placeholder="Search name or SKU"
+        [value]="query()"
+        (input)="setQuery($event)"
+      />
+    </label>
+
+    <div class="category-tabs">
+      @for (item of categories(); track item) {
+        <button type="button" [class.active]="category() === item" (click)="setCategory(item)">
+          {{ item }}
+        </button>
+      }
+    </div>
+
+    <div class="view-toggle" aria-label="View options">
+      <button type="button" [class.active]="view() === 'grid'" (click)="setView('grid')" aria-label="Grid view">▦</button>
+      <button type="button" [class.active]="view() === 'table'" (click)="setView('table')" aria-label="Table view">▤</button>
+    </div>
+  </section>
+
+  @if (filteredProducts().length === 0) {
+    <div class="empty-state">
+      <strong>No products found</strong>
+      <span>Try another search or category.</span>
+    </div>
+  } @else if (view() === 'grid') {
+    <section class="product-grid" aria-label="Product catalog">
+      @for (product of filteredProducts(); track product.id) {
+        <article class="product-card">
+          <div class="product-art" [style.--product-accent]="product.accent">
+            <span aria-hidden="true">◇</span>
+          </div>
+          <div class="product-details">
+            <div>
+              <span class="product-category">{{ product.category }}</span>
+              <h2>{{ product.name }}</h2>
+              <span class="product-sku">{{ product.sku }}</span>
+            </div>
+            <div class="product-meta">
+              <strong>${{ product.price.toFixed(2) }}</strong>
+              <span [class.low]="product.status === 'Low stock'">{{ product.stock }} in stock</span>
+            </div>
+          </div>
+        </article>
+      }
+    </section>
+  } @else {
+    <div class="product-table" role="table" aria-label="Product catalog">
+      <div class="table-row table-header" role="row">
+        <strong role="columnheader">Product</strong>
+        <strong role="columnheader">SKU</strong>
+        <strong role="columnheader">Category</strong>
+        <strong role="columnheader">Price</strong>
+        <strong role="columnheader">Stock</strong>
+      </div>
+      @for (product of filteredProducts(); track product.id) {
+        <div class="table-row" role="row">
+          <span role="cell"><b class="table-dot" [style.--product-accent]="product.accent"></b>{{ product.name }}</span>
+          <span role="cell">{{ product.sku }}</span>
+          <span role="cell">{{ product.category }}</span>
+          <strong role="cell">${{ product.price.toFixed(2) }}</strong>
+          <span role="cell" [class.low]="product.status === 'Low stock'">{{ product.stock }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>

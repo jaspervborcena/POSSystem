@@ -10,7 +10,7 @@ export const routes: Routes = [
   },
   { path: 'pos', loadComponent: () => import('./features/pos/pos').then((m) => m.Pos), canActivate: [permissionGuard('pos', 'view')] },
   { path: 'orders', loadComponent: () => import('./features/placeholder/placeholder').then((m) => m.Placeholder), canActivate: [permissionGuard('pos', 'sell')] },
-  { path: 'products', loadComponent: () => import('./features/placeholder/placeholder').then((m) => m.Placeholder), canActivate: [permissionGuard('products', 'view')] },
+  { path: 'products', loadComponent: () => import('./features/products/products').then((m) => m.Products), canActivate: [permissionGuard('products', 'view')] },
   { path: 'inventory', loadComponent: () => import('./features/placeholder/placeholder').then((m) => m.Placeholder), canActivate: [permissionGuard('inventory', 'view')] },
   { path: 'customers', loadComponent: () => import('./features/placeholder/placeholder').then((m) => m.Placeholder), canActivate: [permissionGuard('customers', 'view')] },
   { path: 'access-management', loadComponent: () => import('./features/access-management/access-management').then((m) => m.AccessManagement), canActivate: [permissionGuard('roles', 'view')] },
