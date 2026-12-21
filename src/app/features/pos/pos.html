@@ -1,0 +1,132 @@
+<div class="pos-page">
+  <header class="pos-header">
+    <div>
+      <span class="eyebrow">Point of Sale · Register 01</span>
+      <h1>Current sale</h1>
+    </div>
+    <button class="scan-button" type="button" (click)="startScanner()">
+      <span aria-hidden="true">▣</span> Scan QR / barcode
+    </button>
+  </header>
+
+  <div class="pos-layout">
+    <section class="catalog-panel" aria-label="Product catalog">
+      <div class="catalog-controls">
+        <label class="pos-search">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            placeholder="Search name, SKU, or barcode"
+            [value]="query()"
+            (input)="setQuery($event)"
+          />
+        </label>
+        <button class="keyboard-button" type="button" aria-label="Barcode keyboard mode" (click)="startScanner()">Scan</button>
+      </div>
+
+      <div class="category-tabs">
+        @for (item of categories(); track item) {
+          <button type="button" [class.active]="category() === item" (click)="setCategory(item)">
+            {{ item }}
+          </button>
+        }
+      </div>
+
+      @if (filteredProducts().length === 0) {
+        <div class="empty-state">
+          <strong>No matching item</strong>
+          <span>Check the name, SKU, or barcode.</span>
+        </div>
+      } @else {
+        <div class="pos-products">
+          @for (product of filteredProducts(); track product.id) {
+            <button class="pos-product" type="button" (click)="addProduct(product)">
+              <span class="product-art" [style.--product-accent]="product.accent" aria-hidden="true">◇</span>
+              <span class="product-copy">
+                <strong>{{ product.name }}</strong>
+                <small>{{ product.sku }} · {{ product.stock }} available</small>
+              </span>
+              <strong class="product-price">${{ product.price.toFixed(2) }}</strong>
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <aside class="cart-panel" aria-label="Current cart">
+      <div class="cart-heading">
+        <div>
+          <span class="eyebrow">Cart</span>
+          <h2>{{ itemCount() }} items</h2>
+        </div>
+        <button type="button" (click)="cart.set([])">Clear</button>
+      </div>
+
+      <div class="cart-items">
+        @if (cart().length === 0) {
+          <div class="empty-cart">
+            <span aria-hidden="true">▤</span>
+            <strong>No items yet</strong>
+            <small>Search or scan a product to begin.</small>
+          </div>
+        } @else {
+          @for (item of cart(); track item.product.id) {
+            <div class="cart-item">
+              <div class="cart-art" [style.--product-accent]="item.product.accent" aria-hidden="true">◇</div>
+              <div class="cart-product">
+                <strong>{{ item.product.name }}</strong>
+                <span>${{ item.product.price.toFixed(2) }} each</span>
+              </div>
+              <div class="quantity-control">
+                <button type="button" [attr.aria-label]="'Decrease ' + item.product.name" (click)="changeQuantity(item.product.id, -1)">−</button>
+                <strong>{{ item.quantity }}</strong>
+                <button type="button" [attr.aria-label]="'Increase ' + item.product.name" (click)="changeQuantity(item.product.id, 1)">+</button>
+              </div>
+              <strong class="line-total">${{ (item.product.price * item.quantity).toFixed(2) }}</strong>
+              <button class="remove-item" type="button" [attr.aria-label]="'Remove ' + item.product.name" (click)="removeItem(item.product.id)">×</button>
+            </div>
+          }
+        }
+      </div>
+
+      <footer class="cart-footer">
+        <div class="totals">
+          <div><span>Subtotal</span><strong>${{ subtotal().toFixed(2) }}</strong></div>
+          <div><span>Tax</span><strong>${{ tax().toFixed(2) }}</strong></div>
+          <div class="grand-total"><span>Total</span><strong>${{ total().toFixed(2) }}</strong></div>
+        </div>
+        <button class="checkout-button" type="button" [disabled]="cart().length === 0">Charge ${{ total().toFixed(2) }}</button>
+      </footer>
+    </aside>
+  </div>
+
+  @if (scannerOpen()) {
+    <div class="scanner-backdrop" role="presentation" (click)="closeScanner()">
+      <section class="scanner-dialog" role="dialog" aria-modal="true" aria-labelledby="scanner-title" (click)="$event.stopPropagation()">
+        <header>
+          <div>
+            <span class="eyebrow">QR / Barcode</span>
+            <h2 id="scanner-title">Scan item</h2>
+          </div>
+          <button type="button" aria-label="Close scanner" (click)="closeScanner()">×</button>
+        </header>
+        <div class="scanner-view">
+          <video id="pos-scanner-video" muted playsinline></video>
+          <div class="scanner-frame" aria-hidden="true"></div>
+        </div>
+        <p class="scanner-status" role="status">{{ scannerStatus() }}</p>
+        <label class="manual-code">
+          <span>Enter code manually</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            placeholder="Barcode or SKU"
+            #manualCode
+            (keydown.enter)="scanCode(manualCode.value)"
+          />
+        </label>
+        <button class="manual-button" type="button" (click)="scanCode(manualCode.value)">Find item</button>
+      </section>
+    </div>
+  }
+</div>
